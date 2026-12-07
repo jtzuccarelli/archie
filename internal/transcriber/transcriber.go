@@ -13,8 +13,9 @@ import (
 )
 
 const (
-	endpoint = "https://api.openai.com/v1/audio/transcriptions"
-	model    = "gpt-4o-transcribe"
+	endpoint            = "https://api.openai.com/v1/audio/transcriptions"
+	model               = "gpt-4o-transcribe"
+	transcriptionPrompt = "Qualify Medicare, on a recorded line, inbound call, inbound to, plan approved items, Medicare Advantage plan options, Medicare Parts A and B, Medicaid, Licensed Insurance Agent, spending allowance, SelectQuote, eHealth, Optum Health, Clearview Medicare, Senior Health, healthinsurance.com."
 )
 
 type Client struct {
@@ -39,6 +40,10 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte) (string, error) {
 
 	if err := mw.WriteField("model", model); err != nil {
 		return "", retry.Permanent(fmt.Errorf("writing model field: %w", err))
+	}
+
+	if err := mw.WriteField("prompt", transcriptionPrompt); err != nil {
+		return "", retry.Permanent(fmt.Errorf("writing prompt field: %w", err))
 	}
 
 	part, err := mw.CreateFormFile("file", "recording.mp3")
